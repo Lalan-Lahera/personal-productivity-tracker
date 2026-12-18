@@ -344,4 +344,6 @@ if (savedState.tasks || savedState.blocks || savedState.reflection) {
   saveStatus.textContent = "Your last saved day was restored.";
 }
 
+renderTasks();
+renderBlocks();
 updateStats();
