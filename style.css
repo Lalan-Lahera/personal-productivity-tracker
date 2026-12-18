@@ -349,3 +349,49 @@ textarea {
     width: 100%;
   }
 }
+
+
+/* Empty, completed, and keyboard-focus states */
+.empty-state {
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px dashed var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  font: 13px/1.6 "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+}
+
+.task-item.is-complete .task-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  color: var(--muted);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid rgba(47, 75, 124, 0.35);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+@media (max-width: 520px) {
+  .task-item,
+  .block-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions button {
+    flex: 1;
+  }
+}
