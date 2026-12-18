@@ -1,5 +1,16 @@
-const tasks = [];
-const blocks = [];
+const STORAGE_KEY = "personal-productivity-tracker-v1";
+
+const savedState = (() => {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (error) {
+    console.warn("Could not read saved planner data:", error);
+    return {};
+  }
+})();
+
+const tasks = Array.isArray(savedState.tasks) ? savedState.tasks : [];
+const blocks = Array.isArray(savedState.blocks) ? savedState.blocks : [];
 
 const taskForm = document.getElementById("taskForm");
 const taskList = document.getElementById("taskList");
@@ -14,6 +25,38 @@ const saveReflection = document.getElementById("saveReflection");
 const saveStatus = document.getElementById("saveStatus");
 const sampleDay = document.getElementById("sampleDay");
 const newDay = document.getElementById("newDay");
+
+const reflectionFields = {
+  wins: document.getElementById("wins"),
+  stuck: document.getElementById("stuck"),
+  next: document.getElementById("next"),
+};
+
+const persistState = () => {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        tasks,
+        blocks,
+        reflection: {
+          wins: reflectionFields.wins.value,
+          stuck: reflectionFields.stuck.value,
+          next: reflectionFields.next.value,
+        },
+      })
+    );
+    return true;
+  } catch (error) {
+    console.error("Could not save planner data:", error);
+    return false;
+  }
+};
+
+const savedReflection = savedState.reflection || {};
+reflectionFields.wins.value = savedReflection.wins || "";
+reflectionFields.stuck.value = savedReflection.stuck || "";
+reflectionFields.next.value = savedReflection.next || "";
 
 const energyWeights = {
   high: 1,
@@ -99,6 +142,7 @@ const renderTasks = () => {
     item.append(meta, actions);
     taskList.appendChild(item);
   });
+  persistState();
 };
 
 const renderBlocks = () => {
@@ -140,6 +184,7 @@ const renderBlocks = () => {
     item.append(meta, actions);
     timeline.appendChild(item);
   });
+  persistState();
 };
 
 const updateStats = () => {
@@ -284,10 +329,19 @@ saveReflection.addEventListener("click", () => {
   const stuck = document.getElementById("stuck").value.trim();
   const next = document.getElementById("next").value.trim();
   const status = `Saved at ${new Date().toLocaleTimeString()}`;
-  saveStatus.textContent = wins || stuck || next ? status : "Nothing to save yet.";
+  if (wins || stuck || next) {
+    saveStatus.textContent = persistState() ? status : "Could not save. Check browser storage settings.";
+  } else {
+    saveStatus.textContent = "Nothing to save yet.";
+    persistState();
+  }
 });
 
 sampleDay.addEventListener("click", loadSample);
 newDay.addEventListener("click", resetDay);
+
+if (savedState.tasks || savedState.blocks || savedState.reflection) {
+  saveStatus.textContent = "Your last saved day was restored.";
+}
 
 updateStats();
